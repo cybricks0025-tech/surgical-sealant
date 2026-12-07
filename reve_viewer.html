@@ -7,7 +7,18 @@
   <title>Rev. E — BD 5 mL 零旋轉防呆快換雙階段系統｜3D 互動動畫展示</title>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #0b1120;
+      --panel: rgba(15, 23, 42, 0.92);
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #38bdf8;
+      --primary-fg: #0f172a;
+      --shadow: rgba(0, 0, 0, 0.45);
+    }
+    html[data-theme="light"] {
+      --bg: #e2e8f0;
       --panel: rgba(255, 255, 255, 0.94);
       --card: #f8fafc;
       --text: #0f172a;
@@ -16,19 +27,6 @@
       --primary: #0284c7;
       --primary-fg: #ffffff;
       --shadow: rgba(15, 23, 42, 0.12);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b1120;
-        --panel: rgba(15, 23, 42, 0.92);
-        --card: #1e293b;
-        --text: #f8fafc;
-        --muted: #94a3b8;
-        --border: #334155;
-        --primary: #38bdf8;
-        --primary-fg: #0f172a;
-        --shadow: rgba(0, 0, 0, 0.45);
-      }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
     html, body { height: 100%; width: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
@@ -131,6 +129,7 @@
         <span id="explode-val" class="mono">0%</span>
       </label>
       <div class="btn-row">
+        <button id="btn-theme" class="btn active">🌙 深色模式</button>
         <button id="btn-flip" class="btn">翻轉視角</button>
         <button id="btn-cutaway" class="btn">剖切 Y=0 / 看密封環: 關</button>
         <button id="btn-anim" class="btn active">作動/快換動畫: 開</button>
@@ -499,7 +498,20 @@
 
   const slider = document.getElementById('explode-slider'), expVal = document.getElementById('explode-val');
   const btnCut = document.getElementById('btn-cutaway'), btnAnim = document.getElementById('btn-anim'), btnFlip = document.getElementById('btn-flip');
+  const btnTheme = document.getElementById('btn-theme');
   const hudTitle = document.getElementById('hud-title'), hudSub = document.getElementById('hud-sub');
+
+  let currentTheme = 'dark';
+  try { currentTheme = localStorage.getItem('reve_theme') || 'dark'; } catch (e) {}
+  function applyTheme(t) {
+    currentTheme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    btnTheme.textContent = t === 'dark' ? '🌙 深色模式' : '☀️ 淺色模式';
+    btnTheme.classList.toggle('active', t === 'dark');
+    try { localStorage.setItem('reve_theme', t); } catch (e) {}
+  }
+  applyTheme(currentTheme);
+  btnTheme.addEventListener('click', () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark'));
 
   function setMode(m) {
     state.mode = m; const p = PRESETS[m] || PRESETS.swap;
@@ -524,7 +536,7 @@
   });
   canvas.addEventListener('wheel', e => { e.preventDefault(); state.tDist = Math.max(14, Math.min(420, state.tDist * (1 + e.deltaY * 0.0011))); }, { passive: false });
 
-  function isLightTheme() { return !window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  function isLightTheme() { return currentTheme === 'light'; }
   function perspective(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2), nf = 1 / (n - f); return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]); }
   function lookAt(eye, tgt, up) {
     let zx = eye[0]-tgt[0], zy = eye[1]-tgt[1], zz = eye[2]-tgt[2]; const zl = Math.hypot(zx, zy, zz) || 1; zx/=zl; zy/=zl; zz/=zl;

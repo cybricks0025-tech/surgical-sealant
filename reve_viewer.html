@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Rev. E — BD 5 mL 零旋轉防呆快換雙階段系統｜3D 互動動畫展示</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --panel: rgba(255, 255, 255, 0.94);
+      --card: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0284c7;
+      --primary-fg: #ffffff;
+      --shadow: rgba(15, 23, 42, 0.12);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --panel: rgba(15, 23, 42, 0.92);
+        --card: #1e293b;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --border: #334155;
+        --primary: #38bdf8;
+        --primary-fg: #0f172a;
+        --shadow: rgba(0, 0, 0, 0.45);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    html, body { height: 100%; width: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+    .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; padding: 10px 14px; gap: 8px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 12px; box-shadow: 0 4px 16px var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { font-size: 15px; font-weight: 800; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: #059669; color: #fff;
+    }
+    .nav-a {
+      font-size: 11.5px; font-weight: 700; text-decoration: none; color: var(--primary);
+      border: 1px solid var(--border); padding: 3px 9px; border-radius: 999px; background: var(--card);
+    }
+    .nav-a:hover { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .btn {
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-sm { font-size: 11px; padding: 4px 8px; }
+    .viewport {
+      position: relative; flex: 1; min-height: 240px; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); box-shadow: 0 8px 24px var(--shadow);
+    }
+    #glcanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    #glcanvas:active { cursor: grabbing; }
+    .hud {
+      position: absolute; top: 10px; left: 12px; right: 12px; pointer-events: none;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 12px; backdrop-filter: blur(8px);
+    }
+    .hud-title { font-size: 13px; font-weight: 700; }
+    .hud-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .hint {
+      position: absolute; bottom: 10px; right: 12px; pointer-events: none;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 3px 9px; font-size: 11px; color: var(--muted);
+    }
+    .bottombar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 12px; box-shadow: 0 4px 16px var(--shadow);
+    }
+    .slider-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex: 1; min-width: 190px; }
+    .slider-wrap input { flex: 1; max-width: 220px; accent-color: var(--primary); cursor: pointer; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); width: 38px; text-align: right; }
+    .specs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--muted); }
+    .spec-pill { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 4px 9px; }
+    .spec-pill b { color: var(--text); }
+    #webgl-fallback {
+      display: none; position: absolute; inset: 0; align-items: center; justify-content: center;
+      padding: 20px; text-align: center; background: var(--card); color: var(--muted); font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>BD 5 mL 雙腔混合裝置｜Rev. E 零旋轉防呆快換</h1>
+        <span class="badge">FTO 專利迴避定案</span>
+        <a class="nav-a" href="index.html">← Rev. C 雙腔版</a>
+        <a class="nav-a" href="assets/reve_bd5_snap_system_sheet.png" target="_blank">📐 檢視 2×3 工程圖表</a>
+      </div>
+      <div class="btn-row" id="mode-btns">
+        <button data-mode="swap" class="btn mode-btn active">1 秒壓扣免轉快換動畫</button>
+        <button data-mode="s2" class="btn mode-btn">Stage 2 粉劑復溶 (E3)</button>
+        <button data-mode="s3" class="btn mode-btn">Stage 3 同步施膠 (E4+E5)</button>
+        <button data-mode="e1" class="btn btn-sm part-pill">E1 翹翹板座</button>
+        <button data-mode="e2" class="btn btn-sm part-pill">E2 連橋</button>
+        <button data-mode="e3" class="btn btn-sm part-pill">E3 復溶頭</button>
+        <button data-mode="e4" class="btn btn-sm part-pill">E4 混合頭</button>
+        <button data-mode="e5" class="btn btn-sm part-pill">E5 微噴帽</button>
+      </div>
+    </div>
+
+    <div class="viewport">
+      <canvas id="glcanvas"></canvas>
+      <div class="hud">
+        <div id="hud-title" class="hud-title">1 秒壓扣免轉快換示範｜捏壓 ±Y 翹翹板下緣 → 整組軸向拔出 E3 → 直壓咔嗒換上 E4</div>
+        <div id="hud-sub" class="hud-sub">BD 5 mL 針筒完全固定不動！Ø6.20 mm 無牙套筒閃過外環螺牙 (間隙 +0.53 mm)＋橘色矽膠徑向密封環</div>
+      </div>
+      <div class="hint">左鍵拖曳旋轉 · 滾輪縮放</div>
+      <div id="webgl-fallback">您的瀏覽器未啟用 WebGL，請改由右側「檢視 2×3 工程圖表」查看靜態結構圖。</div>
+    </div>
+
+    <div class="bottombar">
+      <label class="slider-wrap">
+        <span>手動爆炸拆解</span>
+        <input id="explode-slider" type="range" min="0" max="100" value="0" />
+        <span id="explode-val" class="mono">0%</span>
+      </label>
+      <div class="btn-row">
+        <button id="btn-flip" class="btn">翻轉視角</button>
+        <button id="btn-cutaway" class="btn">剖切 Y=0 / 看密封環: 關</button>
+        <button id="btn-anim" class="btn active">作動/快換動畫: 開</button>
+      </div>
+      <div class="specs">
+        <div class="spec-pill">針筒旋轉：<b>0° 免轉</b></div>
+        <div class="spec-pill">閃牙密封：<b>Ø6.20 + 矽膠環</b></div>
+        <div class="spec-pill">防呆互鎖：<b>±Y 壓扣 + X=+2.4 鍵</b></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('glcanvas');
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: true }) || canvas.getContext('experimental-webgl', { antialias: true, alpha: true });
+  if (!gl) {
+    document.getElementById('webgl-fallback').style.display = 'flex';
+    return;
+  }
+
+  const vsMesh = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    uniform mat4 uProj;
+    uniform mat4 uView;
+    uniform vec3 uOffset;
+    uniform vec3 uPivot;
+    uniform float uRotX;
+    varying vec3 vWorldPos;
+    varying vec3 vLocalPos;
+    varying vec3 vNormal;
+    void main() {
+      vLocalPos = aPos;
+      vec3 p = aPos - uPivot;
+      float c = cos(uRotX), s = sin(uRotX);
+      vec3 rp = vec3(p.x, p.y*c - p.z*s, p.y*s + p.z*c) + uPivot;
+      vec3 wp = rp + uOffset;
+      vWorldPos = wp;
+      vNormal = vec3(aNorm.x, aNorm.y*c - aNorm.z*s, aNorm.y*s + aNorm.z*c);
+      gl_Position = uProj * uView * vec4(wp, 1.0);
+    }
+  `;
+  const fsMesh = `
+    precision mediump float;
+    varying vec3 vWorldPos;
+    varying vec3 vLocalPos;
+    varying vec3 vNormal;
+    uniform vec4 uColor;
+    uniform vec3 uEye;
+    uniform float uCutaway;
+    uniform float uEmissive;
+    void main() {
+      if (uCutaway > 0.5 && vLocalPos.y < 0.0) discard;
+      vec3 N = normalize(vNormal);
+      if (!gl_FrontFacing) N = -N;
+      vec3 L1 = normalize(vec3(0.45, -0.78, 0.72));
+      vec3 L2 = normalize(vec3(-0.65, 0.45, -0.45));
+      vec3 V = normalize(uEye - vWorldPos);
+      float diff1 = max(dot(N, L1), 0.0);
+      float diff2 = max(dot(N, L2), 0.0);
+      vec3 H = normalize(L1 + V);
+      float spec = pow(max(dot(N, H), 0.0), 36.0) * 0.34;
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.2) * 0.16;
+      float hemi = 0.44 + 0.12 * N.z;
+      vec3 col = uColor.rgb * (hemi + 0.52 * diff1 + 0.28 * diff2 + uEmissive) + vec3(spec + fresnel);
+      if (!gl_FrontFacing) col *= 0.85;
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), uColor.a);
+    }
+  `;
+  const vsPts = `
+    attribute vec3 aPos;
+    attribute vec3 aCol;
+    attribute float aSize;
+    uniform mat4 uProj;
+    uniform mat4 uView;
+    varying vec3 vCol;
+    void main() {
+      vCol = aCol;
+      vec4 mv = uView * vec4(aPos, 1.0);
+      gl_PointSize = clamp(aSize * (210.0 / max(-mv.z, 2.0)), 2.5, 11.0);
+      gl_Position = uProj * mv;
+    }
+  `;
+  const fsPts = `
+    precision mediump float;
+    varying vec3 vCol;
+    void main() {
+      vec2 d = gl_PointCoord - vec2(0.5);
+      float r2 = dot(d, d);
+      if (r2 > 0.25) discard;
+      gl_FragColor = vec4(vCol, smoothstep(0.25, 0.04, r2) * 0.95);
+    }
+  `;
+
+  function compileShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function createProgram(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  const progMesh = createProgram(vsMesh, fsMesh);
+  const progPts = createProgram(vsPts, fsPts);
+
+  function createMesh(positions, normals, indices) {
+    const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+    const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+    return { pb, nb, ib, count: indices.length };
+  }
+  function mergeGeom(parts) {
+    const pos = [], norm = [], idx = [];
+    let base = 0;
+    for (const g of parts) {
+      for (let i = 0; i < g.pos.length; i++) pos.push(g.pos[i]);
+      for (let i = 0; i < g.norm.length; i++) norm.push(g.norm[i]);
+      for (let i = 0; i < g.idx.length; i++) idx.push(g.idx[i] + base);
+      base += g.pos.length / 3;
+    }
+    return createMesh(pos, norm, idx);
+  }
+  function buildLathe(profile, segs = 30, cx = 0, cy = 0) {
+    const pos = [], norm = [], idx = [];
+    for (let s = 0; s < profile.length; s++) {
+      const [r0, z0] = profile[s], [r1, z1] = profile[(s + 1) % profile.length];
+      const dr = r1 - r0, dz = z1 - z0, len = Math.hypot(dr, dz);
+      if (len < 1e-6) continue;
+      const nr = dz / len, nz = -dr / len, base = pos.length / 3;
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        pos.push(cx + r0 * ca, cy + r0 * sa, z0); norm.push(nr * ca, nr * sa, nz);
+        pos.push(cx + r1 * ca, cy + r1 * sa, z1); norm.push(nr * ca, nr * sa, nz);
+      }
+      for (let i = 0; i < segs; i++) { const b = base + i * 2; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+    }
+    return { pos, norm, idx };
+  }
+  function buildCylinder(r, z0, z1, cx = 0, cy = 0, segs = 20) { return buildLathe([[0, z0], [r, z0], [r, z1], [0, z1]], segs, cx, cy); }
+  function buildHollowCylinder(rIn, rOut, z0, z1, cx = 0, cy = 0, segs = 22) { return buildLathe([[rIn, z0], [rOut, z0], [rOut, z1], [rIn, z1]], segs, cx, cy); }
+  function buildCone(r0, r1, z0, z1, cx = 0, cy = 0, segs = 18) { return buildLathe([[0, z0], [r0, z0], [r1, z1], [0, z1]], segs, cx, cy); }
+  function buildBox(x0, x1, y0, y1, z0, z1) {
+    const pos = [], norm = [], idx = [];
+    const faces = [
+      [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[0,0,-1]],
+      [[x0,y0,z1],[x0,y1,z1],[x1,y1,z1],[x1,y0,z1],[0,0,1]],
+      [[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1],[-1,0,0]],
+      [[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[1,0,0]],
+      [[x0,y0,z0],[x0,y0,z1],[x1,y0,z1],[x1,y0,z0],[0,-1,0]],
+      [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0]],
+    ];
+    for (const [a,b,c,d,n] of faces) {
+      const k = pos.length / 3;
+      for (const v of [a,b,c,d]) { pos.push(...v); norm.push(...n); }
+      idx.push(k, k+1, k+2, k, k+2, k+3);
+    }
+    return { pos, norm, idx };
+  }
+  function buildAnnularSector(rIn, rOut, deg0, deg1, z0, z1, cx = 0, cy = 0, segs = 12) {
+    const pos = [], norm = [], idx = [];
+    const a0 = deg0 * Math.PI / 180, a1 = deg1 * Math.PI / 180;
+    function addF(pts, n) { const k = pos.length / 3; for (const p of pts) { pos.push(...p); norm.push(...n); } idx.push(k, k+1, k+2, k, k+2, k+3); }
+    for (let i = 0; i < segs; i++) {
+      const t0 = a0 + (a1 - a0) * (i / segs), t1 = a0 + (a1 - a0) * ((i + 1) / segs);
+      const c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
+      addF([[cx+rOut*c0, cy+rOut*s0, z0], [cx+rOut*c1, cy+rOut*s1, z0], [cx+rOut*c1, cy+rOut*s1, z1], [cx+rOut*c0, cy+rOut*s0, z1]], [c0, s0, 0]);
+      addF([[cx+rIn*c1, cy+rIn*s1, z0], [cx+rIn*c0, cy+rIn*s0, z0], [cx+rIn*c0, cy+rIn*s0, z1], [cx+rIn*c1, cy+rIn*s1, z1]], [-c0, -s0, 0]);
+      addF([[cx+rIn*c0, cy+rIn*s0, z1], [cx+rOut*c0, cy+rOut*s0, z1], [cx+rOut*c1, cy+rOut*s1, z1], [cx+rIn*c1, cy+rIn*s1, z1]], [0, 0, 1]);
+      addF([[cx+rOut*c0, cy+rOut*s0, z0], [cx+rIn*c0, cy+rIn*s0, z0], [cx+rIn*c1, cy+rIn*s1, z0], [cx+rOut*c1, cy+rOut*s1, z0]], [0, 0, -1]);
+    }
+    const ca0 = Math.cos(a0), sa0 = Math.sin(a0), ca1 = Math.cos(a1), sa1 = Math.sin(a1);
+    addF([[cx+rIn*ca0, cy+rIn*sa0, z0], [cx+rOut*ca0, cy+rOut*sa0, z0], [cx+rOut*ca0, cy+rOut*sa0, z1], [cx+rIn*ca0, cy+rIn*sa0, z1]], [sa0, -ca0, 0]);
+    addF([[cx+rOut*ca1, cy+rOut*sa1, z0], [cx+rIn*ca1, cy+rIn*sa1, z0], [cx+rIn*ca1, cy+rIn*sa1, z1], [cx+rOut*ca1, cy+rOut*sa1, z1]], [-sa1, ca1, 0]);
+    return { pos, norm, idx };
+  }
+  function buildSlantedConeArm(x0, y0, r0, z0, x1, y1, r1, z1, segs = 18) {
+    const pos = [], norm = [], idx = [];
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      const p0x = x0 + r0 * ca, p0y = y0 + r0 * sa, p1x = x1 + r1 * ca, p1y = y1 + r1 * sa;
+      const vx = p1x - p0x, vy = p1y - p0y, vz = z1 - z0, tx = -sa, ty = ca;
+      let nx = ty * vz, ny = -tx * vz, nz = tx * vy - ty * vx;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      pos.push(p0x, p0y, z0, p1x, p1y, z1); norm.push(nx, ny, nz, nx, ny, nz);
+    }
+    for (let i = 0; i < segs; i++) { const b = i * 2; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+    return { pos, norm, idx };
+  }
+
+  const XA = 10.00, XB = -10.00;
+  const mE1Cradle = mergeGeom([
+    buildBox(-26.0, 26.0, 3.0, 14.0, -2.4, -0.08),
+    buildBox(-26.0, 26.0, 3.0, 14.0, 1.98, 3.9),
+    buildBox(-18.2, -7.8, 3.0, 14.0, -0.08, 1.98),
+    buildBox(7.8, 18.2, 3.0, 14.0, -0.08, 1.98),
+    buildBox(-3.0, 3.0, -3.5, 14.0, -0.08, 1.98),
+    buildBox(-10.0, -4.3, 7.5, 10.0, 3.5, 52.0),
+    buildBox(4.3, 10.0, 7.5, 10.0, 3.5, 52.0),
+    buildBox(-10.0, 10.0, 7.5, 10.0, 3.5, 14.0),
+    buildBox(-10.0, 10.0, 7.5, 10.0, 42.0, 52.0),
+    buildAnnularSector(6.98, 8.78, -24, 204, 9.0, 22.0, XA, 0, 16),
+    buildAnnularSector(6.98, 8.78, -24, 204, 9.0, 22.0, XB, 0, 16),
+    buildAnnularSector(6.98, 8.78, -24, 204, 39.0, 52.0, XA, 0, 16),
+    buildAnnularSector(6.98, 8.78, -24, 204, 39.0, 52.0, XB, 0, 16),
+    buildBox(-10.0, 10.0, 4.0, 8.5, 9.0, 22.0),
+    buildBox(-10.0, 10.0, 4.0, 8.5, 39.0, 52.0),
+    buildBox(-19.6, -17.2, -3.8, 3.8, 46.0, 69.6),
+    buildBox(17.2, 19.6, -3.8, 3.8, 46.0, 69.6),
+    buildBox(-19.6, 19.6, 5.6, 7.6, 67.0, 70.6),
+    buildBox(-19.6, 19.6, -7.6, -5.6, 67.0, 70.6),
+    buildBox(-19.6, -17.4, -7.6, 7.6, 67.0, 70.6),
+    buildBox(17.4, 19.6, -7.6, 7.6, 67.0, 70.6),
+    buildBox(0.6, 4.2, 4.1, 5.7, 67.0, 70.6),
+  ]);
+  function makeSeesawLever(sy) {
+    return mergeGeom([
+      buildBox(-4.8, 4.8, sy > 0 ? 7.4 : -9.0, sy > 0 ? 9.0 : -7.4, 58.0, 73.6),
+      buildBox(-4.8, 4.8, sy > 0 ? 8.6 : -10.6, sy > 0 ? 10.6 : -8.6, 58.0, 65.5),
+      buildBox(-4.8, 4.8, sy > 0 ? 4.7 : -7.5, sy > 0 ? 7.5 : -4.7, 71.2, 72.8),
+      buildBox(-4.8, 4.8, sy > 0 ? 7.2 : -7.8, sy > 0 ? 7.8 : -7.2, 67.4, 70.5),
+    ]);
+  }
+  const mLeverFront = makeSeesawLever(-1), mLeverBack = makeSeesawLever(+1);
+
+  function makeBD5Barrel(cx) {
+    return mergeGeom([
+      buildBox(cx - 8.0, cx + 8.0, -12.5, 12.5, 0.0, 1.9),
+      buildHollowCylinder(6.035, 6.90, 0.0, 58.0, cx, 0, 24),
+      buildLathe([[6.035, 58.0], [6.90, 58.0], [5.20, 60.5], [0.90, 60.5]], 22, cx, 0),
+      buildHollowCylinder(4.05, 5.20, 59.5, 66.2, cx, 0, 22),
+      buildCone(2.16, 1.92, 60.5, 68.5, cx, 0, 18),
+    ]);
+  }
+  function makeBD5Stopper(cx) { return mergeGeom([buildCylinder(5.99, 14.0, 20.5, cx, 0, 22)]); }
+  function makeBD5Rod(cx) {
+    return mergeGeom([
+      buildCylinder(7.30, -41.9, -40.0, cx, 0, 20),
+      buildBox(cx - 5.4, cx + 5.4, -0.75, 0.75, -40.0, 13.95),
+      buildBox(cx - 0.75, cx + 0.75, -5.4, 5.4, -40.0, 13.95),
+    ]);
+  }
+  const mSyrBarA = makeBD5Barrel(XA), mSyrBarB = makeBD5Barrel(XB);
+  const mSyrStopA = makeBD5Stopper(XA), mSyrStopB = makeBD5Stopper(XB);
+  const mSyrRodA = makeBD5Rod(XA), mSyrRodB = makeBD5Rod(XB);
+
+  const mE2Bridge = mergeGeom([
+    buildBox(-17.0, 17.0, -2.0, 9.7, -43.90, -42.00),
+    buildBox(-17.0, 17.0, 5.2, 9.7, -42.00, -39.90),
+    buildBox(-4.2, 4.2, -5.0, 9.7, -42.00, -37.20),
+    buildAnnularSector(7.42, 9.70, -25, 205, -43.90, -39.90, XA, 0, 14),
+    buildAnnularSector(7.42, 9.70, -25, 205, -43.90, -39.90, XB, 0, 14),
+    buildAnnularSector(5.60, 9.70, -25, 205, -39.90, -37.20, XA, 0, 14),
+    buildAnnularSector(5.60, 9.70, -25, 205, -39.90, -37.20, XB, 0, 14),
+  ]);
+
+  const mSiliconeSeals = mergeGeom([
+    buildHollowCylinder(2.10, 2.54, 63.25, 64.45, XA, 0, 22),
+    buildHollowCylinder(2.10, 2.54, 63.25, 64.45, XB, 0, 22),
+  ]);
+
+  const mE3Transfer = mergeGeom([
+    buildHollowCylinder(2.10, 3.10, 61.0, 68.8, XA, 0, 20),
+    buildHollowCylinder(2.10, 3.10, 61.0, 68.8, XB, 0, 20),
+    buildBox(-14.2, 14.2, -5.2, 5.2, 67.0, 71.0),
+    buildBox(-14.2, 14.2, -4.35, 4.35, 71.0, 74.0),
+    buildCone(4.10, 2.80, 74.0, 76.4, XB, 0, 20),
+    buildCylinder(4.35, 74.0, 76.2, XA, 0, 20),
+    buildHollowCylinder(2.10, 3.25, 76.2, 84.0, XA, 0, 20),
+    buildAnnularSector(3.20, 3.90, -100, 20, 82.0, 83.2, XA, 0, 6),
+    buildAnnularSector(3.20, 3.90, 80, 200, 82.0, 83.2, XA, 0, 6),
+  ]);
+  const mE3KeySlot = mergeGeom([buildBox(0.4, 4.4, 3.9, 5.3, 66.9, 71.1)]);
+
+  const mPwdBarrel = mergeGeom([
+    buildCone(1.92, 2.16, 76.2, 84.2, XA, 0, 18),
+    buildHollowCylinder(4.05, 5.20, 78.5, 85.2, XA, 0, 22),
+    buildLathe([[0.90, 84.2], [5.20, 84.2], [6.90, 86.7], [6.035, 86.7]], 22, XA, 0),
+    buildHollowCylinder(6.035, 6.90, 86.7, 144.7, XA, 0, 24),
+    buildBox(XA - 8.0, XA + 8.0, -12.5, 12.5, 142.8, 144.7),
+  ]);
+  const mPwdStopRod = mergeGeom([
+    buildCylinder(5.99, 110.2, 116.7, XA, 0, 20),
+    buildBox(XA - 5.4, XA + 5.4, -0.75, 0.75, 116.7, 170.7),
+    buildBox(XA - 0.75, XA + 0.75, -5.4, 5.4, 116.7, 170.7),
+    buildCylinder(7.30, 170.7, 172.6, XA, 0, 20),
+  ]);
+
+  const mE4Vortex = mergeGeom([
+    buildHollowCylinder(2.10, 3.10, 61.0, 68.8, XA, 0, 20),
+    buildHollowCylinder(2.10, 3.10, 61.0, 68.8, XB, 0, 20),
+    buildBox(-14.2, 14.2, -5.2, 5.2, 67.0, 71.0),
+    buildBox(-14.2, 14.2, -4.35, 4.35, 71.0, 73.8),
+    buildSlantedConeArm(XA, 0, 4.20, 71.5, 0, 0, 2.35, 81.5, 18),
+    buildSlantedConeArm(XB, 0, 4.20, 71.5, 0, 0, 2.35, 81.5, 18),
+    buildBox(-6.0, 6.0, -1.6, 1.6, 73.2, 79.8),
+    buildCone(2.35, 2.00, 81.5, 83.7, 0, 0, 20),
+    buildCylinder(2.00, 83.5, 104.45, 0, 0, 24),
+    buildCylinder(1.80, 104.45, 105.60, 0, 0, 20),
+    buildCylinder(1.73, 105.60, 106.30, 0, 0, 20),
+    buildCylinder(1.80, 106.30, 108.85, 0, 0, 20),
+  ]);
+  const mE4Pin = mergeGeom([buildCone(0.21, 0.10, 108.05, 109.20, 0, 0, 16)]);
+  const mE4ChanA = mergeGeom([
+    buildSlantedConeArm(XA, 0, 0.65, 68.6, 1.14, 0.34, 0.45, 81.5, 12),
+    buildCylinder(0.45, 81.5, 102.0, 1.14, 0.34, 12),
+    buildCylinder(0.34, 102.0, 108.85, 1.14, 0.34, 12),
+  ]);
+  const mE4ChanB = mergeGeom([
+    buildSlantedConeArm(XB, 0, 0.65, 68.6, -1.14, -0.40, 0.35, 81.5, 12),
+    buildCylinder(0.35, 81.5, 102.0, -1.14, -0.40, 12),
+    buildCylinder(0.28, 102.0, 108.85, -1.14, -0.40, 12),
+  ]);
+  const mE5Cap = mergeGeom([buildLathe([
+    [1.82, 104.50], [2.40, 104.50], [2.40, 109.15], [0.80, 111.65],
+    [0.45, 111.65], [0.275, 110.95], [0.275, 109.70], [0.60, 108.85], [1.82, 108.85]
+  ], 30)]);
+
+  const gPts = [];
+  for (let i = -36; i <= 36; i += 6) gPts.push(i, -24, 0, i, 24, 0);
+  for (let j = -24; j <= 24; j += 6) gPts.push(-36, j, 0, 36, j, 0);
+  const gridBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(gPts), gl.STATIC_DRAW);
+
+  const N_PTS = 110, pState = [];
+  for (let i = 0; i < N_PTS; i++) pState.push({ side: i % 2, u: i / N_PTS, rf: 0.4 + 0.55 * Math.random() });
+  const pPosArr = new Float32Array(N_PTS * 3), pColArr = new Float32Array(N_PTS * 3), pSizeArr = new Float32Array(N_PTS);
+  const pPosBuf = gl.createBuffer(), pColBuf = gl.createBuffer(), pSizeBuf = gl.createBuffer();
+
+  function sampleFluid(side, u, rf, pox) {
+    const lx = side === 1 ? 1.14 : -1.14, ly = side === 1 ? 0.34 : -0.40;
+    const col = side === 1 ? [0.96, 0.62, 0.04] : [0.02, 0.71, 0.83];
+    if (u < 0.24) { const f = u / 0.24, sx = side === 1 ? XA : XB; return [pox + sx + (lx - sx) * f, ly * f, 68.0 + f * 13.5, col[0], col[1], col[2], 3.2]; }
+    if (u < 0.74) { const f = (u - 0.24) / 0.50; return [pox + lx, ly, 81.5 + f * 27.3, col[0], col[1], col[2], 2.9]; }
+    if (u < 0.90) {
+      const f = (u - 0.74) / 0.16, th = (side === 1 ? 0.35 : Math.PI + 0.35) + f * Math.PI * 3.8, r = 0.55 - f * 0.30;
+      return [pox + r * Math.cos(th), r * Math.sin(th), 108.8 + f * 2.2, col[0]*(1-f)+0.35*f, col[1]*(1-f)+0.90*f, col[2]*(1-f)+0.68*f, 3.7];
+    }
+    const f = (u - 0.90) / 0.10, ang = rf * 6.283 + u * 25.0, r = 0.22 + f * 1.6 * rf;
+    return [pox + r * Math.cos(ang), r * Math.sin(ang), 111.4 + f * 16.0, 0.35, 0.90, 0.68, 3.0 * (1.0 - 0.4 * f)];
+  }
+
+  const PRESETS = {
+    swap: { yaw: -0.92, pitch: 0.20, dist: 168, tx: 0, tz: 74, title: '1 秒壓扣免轉快換示範｜捏壓 ±Y 翹翹板下緣 → 整組軸向拔出 E3 → 直壓咔嗒換上 E4', sub: 'BD 5 mL 針筒完全固定不動！Ø6.20 mm 無牙套筒閃過外環螺牙 (間隙 +0.53 mm)＋橘色矽膠徑向密封環' },
+    s2:   { yaw: -1.02, pitch: 0.24, dist: 245, tx: 0, tz: 62, title: 'Stage 2 粉劑復溶總成｜BD 5 mL 雙筒 ＋ 紫色卡扣復溶頭 E3 ＋ 第 3 支 BD 粉劑筒', sub: '復溶結束後，捏壓 ±Y 壓板即可連同上方粉劑筒一秒直拔卸除' },
+    s3:   { yaw: -1.00, pitch: 0.25, dist: 215, tx: 0, tz: 36, title: 'Stage 3 同步施膠總成｜直壓咔嗒卡上微旋流頭 E4/E5 ＋ 推桿連橋 E2', sub: '經 ±Y 45° 導角一壓即鎖定；若微噴帽堵塞，可僅拔換透明 Part E5（1.82 µL 死體積）' },
+    e1:   { yaw: -0.98, pitch: 0.34, dist: 120, tx: 0, tz: 36, title: 'Part E1 (CSL-REVE-1)：BD 5 mL 開放雙筒翹翹板快拆座｜54.00 × 25.80 × 76.00 mm', sub: '具備雙向 ±Y 壓放臂（3 道防滑肋）、45° 自動上鉤斜角與 +Y 偏心防呆凸塊' },
+    e2:   { yaw: -0.95, pitch: 0.42, dist: 72,  tx: 0, tz: -40, title: 'Part E2 (CSL-REVE-2)：BD 5 mL 同步推桿連橋｜40.40 × 19.40 × 6.70 mm', sub: '開放式 T 型滑槽精準固定雙 BD 5 mL 拇指圓盤，實現 1:1 同步推進' },
+    e3:   { yaw:  0.85, pitch: 0.28, dist: 58,  tx: 0, tz: 72, title: 'Part E3 (CSL-REVE-3)：Stage 2 免轉卡扣復溶頭（含橘色矽膠密封環）', sub: 'Ø6.20 mm 無牙套筒閃過 BD 外環牙，內部溝槽嵌合橘色矽膠密封環徑向鎖水防漏' },
+    e4:   { yaw:  0.85, pitch: 0.25, dist: 82,  tx: 0, tz: 84, title: 'Part E4 (CSL-REVE-4)：Stage 3 免轉卡扣微旋流主體（含橘色矽膠密封環）', sub: '開啟 Y=0 剖切可檢視 Ø6.20 mm 無牙直插套筒、橘色矽膠密封環與 Y 型隔離雙腔' },
+    e5:   { yaw: -0.95, pitch: 0.30, dist: 24,  tx: 0, tz: 108, title: 'Part E5 (CSL-VTX-201-4)：快換透明微噴嘴帽（100% 共用 Rev. C）', sub: '僅 1.82 µL 死體積，遇快速成膠堵塞直接 2 秒單換新噴帽' },
+  };
+
+  const state = {
+    mode: 'swap', yaw: PRESETS.swap.yaw, pitch: PRESETS.swap.pitch, dist: PRESETS.swap.dist, tx: PRESETS.swap.tx, tz: PRESETS.swap.tz,
+    tYaw: PRESETS.swap.yaw, tPitch: PRESETS.swap.pitch, tDist: PRESETS.swap.dist, tTx: PRESETS.swap.tx, tTz: PRESETS.swap.tz,
+    explode: 0, tExplode: 0, cutaway: false, showAnim: true, animT: 0, dragging: false, lastX: 0, lastY: 0,
+  };
+
+  const slider = document.getElementById('explode-slider'), expVal = document.getElementById('explode-val');
+  const btnCut = document.getElementById('btn-cutaway'), btnAnim = document.getElementById('btn-anim'), btnFlip = document.getElementById('btn-flip');
+  const hudTitle = document.getElementById('hud-title'), hudSub = document.getElementById('hud-sub');
+
+  function setMode(m) {
+    state.mode = m; const p = PRESETS[m] || PRESETS.swap;
+    state.tYaw = p.yaw; state.tPitch = p.pitch; state.tDist = p.dist; state.tTx = p.tx; state.tTz = p.tz;
+    hudTitle.textContent = p.title; hudSub.textContent = p.sub;
+    document.querySelectorAll('.mode-btn, .part-pill').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  }
+  document.querySelectorAll('.mode-btn, .part-pill').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  slider.addEventListener('input', () => { state.tExplode = slider.value / 100; expVal.textContent = slider.value + '%'; });
+  btnCut.addEventListener('click', () => { state.cutaway = !state.cutaway; btnCut.textContent = '剖切 Y=0 / 看密封環: ' + (state.cutaway ? '開' : '關'); btnCut.classList.toggle('active', state.cutaway); });
+  btnAnim.addEventListener('click', () => { state.showAnim = !state.showAnim; btnAnim.textContent = '作動/快換動畫: ' + (state.showAnim ? '開' : '關'); btnAnim.classList.toggle('active', state.showAnim); });
+  btnFlip.addEventListener('click', () => { state.tYaw += Math.PI * 0.75; });
+
+  canvas.addEventListener('pointerdown', e => { state.dragging = true; state.lastX = e.clientX; state.lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  window.addEventListener('pointerup', () => { state.dragging = false; });
+  window.addEventListener('pointermove', e => {
+    if (!state.dragging) return;
+    const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+    state.lastX = e.clientX; state.lastY = e.clientY;
+    state.tYaw -= dx * 0.011;
+    state.tPitch = Math.max(-1.42, Math.min(1.42, state.tPitch + dy * 0.011));
+  });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); state.tDist = Math.max(14, Math.min(420, state.tDist * (1 + e.deltaY * 0.0011))); }, { passive: false });
+
+  function isLightTheme() { return !window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  function perspective(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2), nf = 1 / (n - f); return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]); }
+  function lookAt(eye, tgt, up) {
+    let zx = eye[0]-tgt[0], zy = eye[1]-tgt[1], zz = eye[2]-tgt[2]; const zl = Math.hypot(zx, zy, zz) || 1; zx/=zl; zy/=zl; zz/=zl;
+    let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx; const xl = Math.hypot(xx, xy, xz) || 1; xx/=xl; xy/=xl; xz/=xl;
+    const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1]);
+  }
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    const w = Math.max(100, Math.round(r.width * (window.devicePixelRatio || 1)));
+    const h = Math.max(100, Math.round(r.height * (window.devicePixelRatio || 1)));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+  }
+
+  const locProj = gl.getUniformLocation(progMesh, 'uProj'), locView = gl.getUniformLocation(progMesh, 'uView');
+  const locOffset = gl.getUniformLocation(progMesh, 'uOffset'), locPivot = gl.getUniformLocation(progMesh, 'uPivot'), locRotX = gl.getUniformLocation(progMesh, 'uRotX');
+  const locColor = gl.getUniformLocation(progMesh, 'uColor'), locEye = gl.getUniformLocation(progMesh, 'uEye'), locCut = gl.getUniformLocation(progMesh, 'uCutaway'), locEmissive = gl.getUniformLocation(progMesh, 'uEmissive');
+  const locPos = gl.getAttribLocation(progMesh, 'aPos'), locNorm = gl.getAttribLocation(progMesh, 'aNorm');
+  const pLocProj = gl.getUniformLocation(progPts, 'uProj'), pLocView = gl.getUniformLocation(progPts, 'uView');
+  const pLocPos = gl.getAttribLocation(progPts, 'aPos'), pLocCol = gl.getAttribLocation(progPts, 'aCol'), pLocSize = gl.getAttribLocation(progPts, 'aSize');
+
+  function drawMesh(m, col, ox = 0, oy = 0, oz = 0, em = 0.0, rotX = 0.0, py = 0.0, pz = 0.0) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.pb); gl.enableVertexAttribArray(locPos); gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.enableVertexAttribArray(locNorm); gl.vertexAttribPointer(locNorm, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+    gl.uniform4fv(locColor, col); gl.uniform3f(locOffset, ox, oy, oz); gl.uniform3f(locPivot, 0.0, py, pz); gl.uniform1f(locRotX, rotX); gl.uniform1f(locEmissive, em);
+    gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
+  }
+  function renderCradleWithLevers(oy, pinchAng) {
+    drawMesh(mE1Cradle,   [0.95, 0.96, 0.98, 1.0], 0, oy, 0);
+    drawMesh(mLeverFront, [0.95, 0.96, 0.98, 1.0], 0, oy, 0, 0, +pinchAng, -7.5, 68.9);
+    drawMesh(mLeverBack,  [0.95, 0.96, 0.98, 1.0], 0, oy, 0, 0, -pinchAng, +7.5, 68.9);
+  }
+
+  let lastTime = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000.0); lastTime = now; resize();
+    if (state.showAnim) state.animT += dt;
+    const k = 1 - Math.exp(-9.0 * dt);
+    state.yaw += (state.tYaw - state.yaw) * k; state.pitch += (state.tPitch - state.pitch) * k;
+    state.dist += (state.tDist - state.dist) * k; state.tx += (state.tTx - state.tx) * k;
+    state.tz += (state.tTz - state.tz) * k; state.explode += (state.tExplode - state.explode) * k;
+
+    const light = isLightTheme();
+    gl.clearColor(light ? 0.94 : 0.06, light ? 0.96 : 0.09, light ? 0.98 : 0.15, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+
+    const ex = state.tx + state.dist * Math.cos(state.pitch) * Math.cos(state.yaw);
+    const ey = state.dist * Math.cos(state.pitch) * Math.sin(state.yaw);
+    const ez = state.tz + state.dist * Math.sin(state.pitch);
+    const eye = [ex, ey, ez], proj = perspective(36 * Math.PI / 180, canvas.width / canvas.height, 0.3, 950.0);
+    const view = lookAt(eye, [state.tx, 0, state.tz], [0, 0, 1]);
+
+    const exp = state.explode, m = state.mode;
+    let pinch = 0.0, e3Z = 0.0, e3X = 0.0, showE3 = false, e4Z = 0.0, e4X = 0.0, showE4 = false;
+    if (m === 'swap') {
+      const cyc = (state.showAnim ? state.animT : 1.0) % 6.5;
+      if (cyc < 0.7) { pinch = 0.24 * Math.sin((cyc / 0.7) * Math.PI * 0.5); showE3 = true; }
+      else if (cyc < 2.2) {
+        const u = (cyc - 0.7) / 1.5;
+        pinch = 0.24 * (1.0 - Math.min(1.0, u * 1.4));
+        e3Z = 34.0 * u; e3X = -46.0 * Math.pow(u, 1.8); showE3 = u < 0.85;
+        e4X = 46.0 * (1.0 - u); e4Z = 34.0; showE4 = u > 0.2;
+      } else if (cyc < 3.6) {
+        const u = (cyc - 2.2) / 1.4;
+        e4Z = 34.0 * (1.0 - u);
+        pinch = (u > 0.65 && u < 0.95) ? 0.14 * Math.sin(((u - 0.65) / 0.30) * Math.PI) : 0.0;
+        showE4 = true;
+      } else { showE4 = true; }
+    }
+
+    const s2Anim = (state.showAnim && m === 's2' && exp < 0.05) ? 18.0 * (0.5 - 0.5 * Math.cos(state.animT * 1.6)) : 0.0;
+    const s3Anim = (state.showAnim && m === 's3' && exp < 0.05) ? 18.0 * (0.5 - 0.5 * Math.cos(state.animT * 1.15)) : 0.0;
+    const eCradleY = 26.0 * exp, eBridgeZ = -22.0 * exp, eHeadZ = 22.0 * exp, eCapZ = 38.0 * exp, ePwdZ = 44.0 * exp;
+
+    gl.useProgram(progMesh); gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.uniformMatrix4fv(locProj, false, proj); gl.uniformMatrix4fv(locView, false, view); gl.uniform3fv(locEye, eye);
+
+    if (m === 'swap' || m === 's2' || m === 's3') {
+      gl.disableVertexAttribArray(locNorm); gl.vertexAttrib3f(locNorm, 0, 0, 1);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf); gl.enableVertexAttribArray(locPos); gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, 0, 0);
+      gl.uniform4fv(locColor, light ? [0.78, 0.83, 0.89, 1.0] : [0.16, 0.22, 0.32, 1.0]);
+      gl.uniform3f(locOffset, 0, 0, 0); gl.uniform3f(locPivot, 0, 0, 0); gl.uniform1f(locRotX, 0.0);
+      gl.uniform1f(locEmissive, 0.25); gl.uniform1f(locCut, 0.0);
+      gl.drawArrays(gl.LINES, 0, gPts.length / 3);
+    }
+    gl.uniform1f(locCut, state.cutaway ? 1.0 : 0.0);
+
+    if (m === 'swap') {
+      renderCradleWithLevers(eCradleY, pinch);
+      drawMesh(mSyrStopA, [0.42, 0.30, 0.60, 1.0]); drawMesh(mSyrRodA, [0.72, 0.76, 0.82, 1.0]);
+      drawMesh(mSyrStopB, [0.42, 0.30, 0.60, 1.0]); drawMesh(mSyrRodB, [0.72, 0.76, 0.82, 1.0]);
+      if (showE3) {
+        drawMesh(mSiliconeSeals, [0.98, 0.45, 0.09, 1.0], e3X, 0, e3Z + eHeadZ, 0.22);
+        drawMesh(mE3Transfer, [0.49, 0.34, 0.76, state.cutaway ? 0.90 : 1.0], e3X, 0, e3Z + eHeadZ);
+        drawMesh(mPwdStopRod, [0.72, 0.76, 0.82, 1.0], e3X, 0, e3Z + eHeadZ + 12.0*exp);
+      }
+      if (showE4) {
+        drawMesh(mSiliconeSeals, [0.98, 0.45, 0.09, 1.0], e4X, 0, e4Z + eHeadZ, 0.22);
+        drawMesh(mE4Pin, [0.88, 0.91, 0.96, 1.0], e4X, 0, e4Z + eHeadZ, 0.12);
+        drawMesh(mE4ChanA, [0.96, 0.62, 0.04, 1.0], e4X, 0, e4Z + eHeadZ, 0.16);
+        drawMesh(mE4ChanB, [0.02, 0.71, 0.83, 1.0], e4X, 0, e4Z + eHeadZ, 0.16);
+        drawMesh(mE4Vortex, [0.16, 0.50, 0.66, state.cutaway ? 0.90 : 1.0], e4X, 0, e4Z + eHeadZ);
+      }
+    } else if (m === 's2') {
+      renderCradleWithLevers(eCradleY, 0.0);
+      drawMesh(mSyrStopA, [0.42, 0.30, 0.60, 1.0], 0, 0, s2Anim); drawMesh(mSyrRodA, [0.72, 0.76, 0.82, 1.0], 0, 0, s2Anim);
+      drawMesh(mSyrStopB, [0.42, 0.30, 0.60, 1.0]); drawMesh(mSyrRodB, [0.72, 0.76, 0.82, 1.0]);
+      drawMesh(mSiliconeSeals, [0.98, 0.45, 0.09, 1.0], 0, 0, eHeadZ, 0.22);
+      drawMesh(mE3Transfer, [0.49, 0.34, 0.76, 1.0], 0, 0, eHeadZ);
+      drawMesh(mPwdStopRod, [0.72, 0.76, 0.82, 1.0], 0, 0, s2Anim + ePwdZ);
+    } else if (m === 's3') {
+      renderCradleWithLevers(eCradleY, 0.0);
+      drawMesh(mSyrStopA, [0.42, 0.30, 0.60, 1.0], 0, 0, s3Anim); drawMesh(mSyrRodA, [0.72, 0.76, 0.82, 1.0], 0, 0, s3Anim);
+      drawMesh(mSyrStopB, [0.42, 0.30, 0.60, 1.0], 0, 0, s3Anim); drawMesh(mSyrRodB, [0.72, 0.76, 0.82, 1.0], 0, 0, s3Anim);
+      drawMesh(mE2Bridge, [0.23, 0.28, 0.35, 1.0], 0, -14.0*exp, s3Anim + eBridgeZ);
+      drawMesh(mSiliconeSeals, [0.98, 0.45, 0.09, 1.0], 0, 0, eHeadZ, 0.22);
+      drawMesh(mE4Pin, [0.88, 0.91, 0.96, 1.0], 0, 0, eHeadZ, 0.12);
+      drawMesh(mE4ChanA, [0.96, 0.62, 0.04, 1.0], 0, 0, eHeadZ, 0.16);
+      drawMesh(mE4ChanB, [0.02, 0.71, 0.83, 1.0], 0, 0, eHeadZ, 0.16);
+      drawMesh(mE4Vortex, [0.16, 0.50, 0.66, state.cutaway ? 0.92 : 1.0], 0, 0, eHeadZ);
+    } else if (m === 'e1') {
+      renderCradleWithLevers(0, state.showAnim ? 0.22 * (0.5 - 0.5 * Math.cos(state.animT * 2.2)) : 0.0);
+    } else if (m === 'e2') {
+      drawMesh(mE2Bridge, [0.23, 0.28, 0.35, 1.0]);
+    } else if (m === 'e3') {
+      drawMesh(mSiliconeSeals, [0.98, 0.45, 0.09, 1.0], 0, 0, 0, 0.24);
+      drawMesh(mE3Transfer, [0.49, 0.34, 0.76, state.cutaway ? 0.92 : 1.0]);
+      drawMesh(mE3KeySlot, [0.95, 0.25, 0.38, 1.0], 0, 0, 0, 0.25);
+    } else if (m === 'e4') {
+      drawMesh(mSiliconeSeals, [0.98, 0.45, 0.09, 1.0], 0, 0, 0, 0.24);
+      drawMesh(mE4Pin, [0.88, 0.91, 0.96, 1.0], 0, 0, 0, 0.12);
+      drawMesh(mE4ChanA, [0.96, 0.62, 0.04, 1.0], 0, 0, 0, 0.18);
+      drawMesh(mE4ChanB, [0.02, 0.71, 0.83, 1.0], 0, 0, 0, 0.18);
+      drawMesh(mE3KeySlot, [0.95, 0.25, 0.38, 1.0], 0, 0, 0, 0.25);
+    }
+
+    if (state.showAnim && exp < 0.15 && (m === 's3' || m === 'e4' || (m === 'swap' && showE4 && e4Z < 0.5))) {
+      gl.useProgram(progPts); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.uniformMatrix4fv(pLocProj, false, proj); gl.uniformMatrix4fv(pLocView, false, view);
+      for (let i = 0; i < N_PTS; i++) {
+        const p = pState[i]; p.u = (p.u + dt * (p.side === 1 ? 0.35 : 0.31)) % 1.0;
+        const [px, py, pz, r, g, b, sz] = sampleFluid(p.side, p.u, p.rf, 0.0);
+        pPosArr[i*3] = px; pPosArr[i*3+1] = py; pPosArr[i*3+2] = pz;
+        pColArr[i*3] = r; pColArr[i*3+1] = g; pColArr[i*3+2] = b; pSizeArr[i] = sz;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, pPosBuf); gl.bufferData(gl.ARRAY_BUFFER, pPosArr, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(pLocPos); gl.vertexAttribPointer(pLocPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pColBuf); gl.bufferData(gl.ARRAY_BUFFER, pColArr, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(pLocCol); gl.vertexAttribPointer(pLocCol, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pSizeBuf); gl.bufferData(gl.ARRAY_BUFFER, pSizeArr, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(pLocSize); gl.vertexAttribPointer(pLocSize, 1, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.POINTS, 0, N_PTS);
+      gl.disableVertexAttribArray(pLocSize); if (pLocCol >= 0) gl.disableVertexAttribArray(pLocCol);
+    }
+
+    gl.useProgram(progMesh); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    gl.uniformMatrix4fv(locProj, false, proj); gl.uniformMatrix4fv(locView, false, view);
+    gl.uniform3fv(locEye, eye); gl.uniform1f(locCut, state.cutaway ? 1.0 : 0.0);
+
+    if (m === 'swap') {
+      drawMesh(mSyrBarA, [0.71, 0.83, 0.93, 0.42]); drawMesh(mSyrBarB, [0.71, 0.83, 0.93, 0.42]);
+      if (showE3) drawMesh(mPwdBarrel, [0.80, 0.90, 0.98, 0.44], e3X, 0, e3Z + eHeadZ + 12.0*exp);
+      if (showE4) drawMesh(mE5Cap, [0.62, 0.84, 0.98, 0.55], e4X, 0, e4Z + eCapZ);
+    } else if (m === 's2') {
+      drawMesh(mSyrBarA, [0.71, 0.83, 0.93, 0.42]); drawMesh(mSyrBarB, [0.71, 0.83, 0.93, 0.42]);
+      drawMesh(mPwdBarrel, [0.80, 0.90, 0.98, 0.44], 0, 0, ePwdZ);
+    } else if (m === 's3') {
+      drawMesh(mSyrBarA, [0.71, 0.83, 0.93, 0.42]); drawMesh(mSyrBarB, [0.71, 0.83, 0.93, 0.42]);
+      drawMesh(mE5Cap, [0.62, 0.84, 0.98, 0.48], 0, 0, eCapZ);
+    } else if (m === 'e4') {
+      drawMesh(mE4Vortex, [0.16, 0.50, 0.66, state.cutaway ? 0.76 : 0.46]);
+    } else if (m === 'e5') {
+      drawMesh(mE5Cap, [0.62, 0.84, 0.98, 0.62]);
+    }
+
+    gl.depthMask(true);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

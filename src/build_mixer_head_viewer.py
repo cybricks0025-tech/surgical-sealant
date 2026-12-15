@@ -18,47 +18,47 @@ PART_META = {
         "order": 0,
         "zh": "④ 退火定型鋼絲 164",
         "color": [0.78, 0.84, 0.92, 1.0],
-        "edge": [0.95, 0.98, 1.00, 0.90],
+        "edge": [0.95, 0.98, 1.00, 0.65],
         "explode": [14.0, 0.0, 4.0],
         "desc": "Ø0.74 × 68.00 mm (304/316L SS)",
     },
     "part5_triangular_insert_128": {
         "order": 1,
         "zh": "⑤ 紫色三角內芯 128",
-        "color": [0.78, 0.34, 1.00, 0.94],
-        "edge": [0.95, 0.78, 1.00, 0.85],
+        "color": [0.74, 0.32, 0.98, 1.0],
+        "edge": [0.95, 0.78, 1.00, 0.60],
         "explode": [0.0, 0.0, 24.0],
         "desc": "Ø4.00 三角體 / 雙防呆柱 136,138 / 3 盲孔",
     },
-    "part3_4lumen_cannula_116": {
-        "order": 2,
-        "zh": "③ 四腔 TPU 導管 116",
-        "color": [0.98, 0.80, 0.28, 0.56],
-        "edge": [1.00, 0.90, 0.55, 0.65],
-        "explode": [0.0, 0.0, 4.0],
-        "desc": "Ø3.98 × 72.96 mm (2流體+1絲+1防呆空腔)",
-    },
     "part1_proximal_hub_320": {
-        "order": 3,
+        "order": 2,
         "zh": "① 近端紫色魯爾座 320",
-        "color": [0.55, 0.42, 0.96, 0.78],
-        "edge": [0.84, 0.78, 1.00, 0.72],
+        "color": [0.52, 0.39, 0.94, 0.92],
+        "edge": [0.84, 0.78, 1.00, 0.55],
         "explode": [0.0, 0.0, -22.0],
         "desc": "35.53 × 10.78 / ISO 6% 雙母魯爾 + 偏心插片 325",
     },
     "part2_distal_hub_322": {
-        "order": 4,
+        "order": 3,
         "zh": "② 遠端紫座與12肋套筒 322",
-        "color": [0.66, 0.60, 1.00, 0.66],
-        "edge": [0.86, 0.84, 1.00, 0.68],
+        "color": [0.64, 0.56, 0.98, 0.88],
+        "edge": [0.86, 0.84, 1.00, 0.52],
         "explode": [0.0, 0.0, -8.0],
         "desc": "會聚流道槽 146/148 + 12肋 Ø5.85 套筒",
+    },
+    "part3_4lumen_cannula_116": {
+        "order": 4,
+        "zh": "③ 四腔 TPU 導管 116",
+        "color": [0.96, 0.78, 0.28, 0.62],
+        "edge": [1.00, 0.90, 0.55, 0.50],
+        "explode": [0.0, 0.0, 4.0],
+        "desc": "Ø3.98 × 72.96 mm (2流體+1絲+1防呆空腔)",
     },
     "part6_tip_cap_142": {
         "order": 5,
         "zh": "⑥ 透明霧化噴嘴帽 142",
-        "color": [0.48, 0.84, 1.00, 0.34],
-        "edge": [0.78, 0.95, 1.00, 0.78],
+        "color": [0.46, 0.82, 0.98, 0.44],
+        "edge": [0.78, 0.95, 1.00, 0.62],
         "explode": [0.0, 0.0, 42.0],
         "desc": "15.64 × Ø5.86 / 3 切線槽 + Ø1.30 渦流室 + Ø0.46 噴孔",
     },
@@ -198,14 +198,14 @@ def build_viewer() -> Path:
     #glcanvas:active {{ cursor: grabbing; }}
     .hud {{
       position: absolute; top: 10px; left: 12px; max-width: 590px; pointer-events: none;
-      background: rgba(15, 23, 42, 0.86); color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.25);
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
       border-radius: 10px; padding: 7px 12px; backdrop-filter: blur(8px);
     }}
-    .hud-title {{ font-size: 12.5px; font-weight: 700; }}
-    .hud-sub {{ font-size: 11px; color: #cbd5e1; margin-top: 2px; }}
+    .hud-title {{ font-size: 12.5px; font-weight: 700; color: var(--text); }}
+    .hud-sub {{ font-size: 11px; color: var(--muted); margin-top: 2px; }}
     .hint {{
       position: absolute; bottom: 10px; right: 12px; pointer-events: none;
-      background: rgba(15, 23, 42, 0.86); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25);
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
       border-radius: 8px; padding: 3px 9px; font-size: 11px;
     }}
     .slider-wrap {{ display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex: 1; min-width: 180px; }}
@@ -253,10 +253,11 @@ def build_viewer() -> Path:
       </label>
       <div class="btn-row">
         <button id="btn-edges" class="btn active">邊緣輪廓線: 開</button>
+        <button id="btn-xray" class="btn">透明透視: 關</button>
         <button id="btn-cut-y" class="btn">Y=0 剖切: 關</button>
         <button id="btn-cut-x" class="btn">X=0 剖切: 關</button>
         <button id="btn-rot" class="btn active">自動旋轉: 開</button>
-        <button id="btn-theme" class="btn">🌙 介面深/淺</button>
+        <button id="btn-theme" class="btn active">🌙 深色模式</button>
       </div>
       <div class="specs">
         <div class="spec-pill">翼座: <b>35.53 × 10.78 mm</b></div>
@@ -282,7 +283,7 @@ const PARTS = {parts_json};
     return new TypedArr(bytes.buffer);
   }}
 
-  const vsMesh = `
+  const vsSolid = `
     attribute vec3 aPos;
     attribute vec3 aNorm;
     uniform mat4 uProj;
@@ -293,13 +294,12 @@ const PARTS = {parts_json};
     varying vec3 vNorm;
     void main() {{
       vLocal = aPos;
-      vec3 wp = aPos + uOff;
+      vec3 wp = aPos + uOffset;
       vWorld = wp;
       vNorm = aNorm;
       gl_Position = uProj * uView * vec4(wp, 1.0);
     }}
   `;
-  const vsSolid = vsMesh.replace('uOff', 'uOffset');
   const fsSolid = `
     precision mediump float;
     varying vec3 vWorld;
@@ -353,14 +353,23 @@ const PARTS = {parts_json};
     }}
   `;
 
-  function buildProg(vSrc, fSrc) {{
+  function buildProg(vSrc, fSrc, label) {{
     const s1 = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(s1, vSrc); gl.compileShader(s1);
+    if (!gl.getShaderParameter(s1, gl.COMPILE_STATUS)) {{
+      console.error(label, 'VS compile error:', gl.getShaderInfoLog(s1));
+    }}
     const s2 = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(s2, fSrc); gl.compileShader(s2);
+    if (!gl.getShaderParameter(s2, gl.COMPILE_STATUS)) {{
+      console.error(label, 'FS compile error:', gl.getShaderInfoLog(s2));
+    }}
     const p = gl.createProgram(); gl.attachShader(p, s1); gl.attachShader(p, s2); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {{
+      console.error(label, 'Program link error:', gl.getProgramInfoLog(p));
+    }}
     return p;
   }}
 
-  const progSolid = buildProg(vsSolid, fsSolid);
+  const progSolid = buildProg(vsSolid, fsSolid, 'solid');
   const locS = {{
     aPos: gl.getAttribLocation(progSolid, 'aPos'),
     aNorm: gl.getAttribLocation(progSolid, 'aNorm'),
@@ -373,7 +382,7 @@ const PARTS = {parts_json};
     uCutX: gl.getUniformLocation(progSolid, 'uCutX'),
   }};
 
-  const progEdge = buildProg(vsEdge, fsEdge);
+  const progEdge = buildProg(vsEdge, fsEdge, 'edge');
   const locE = {{
     aPos: gl.getAttribLocation(progEdge, 'aPos'),
     uProj: gl.getUniformLocation(progEdge, 'uProj'),
@@ -415,12 +424,12 @@ const PARTS = {parts_json};
     toggleBox.appendChild(btn);
   }});
 
-  let yaw = 0.65, pitch = 0.35, dist = 128.0;
+  let yaw = 0.65, pitch = 0.35, dist = 185.0;
   let target = [0, 0, 35.5];
-  let explode = 0.0, showEdges = true, cutY = false, cutX = false, autoRot = true, darkTheme = true;
+  let explode = 0.0, showEdges = true, xray = false, cutY = false, cutX = false, autoRot = true, darkTheme = true;
 
   const PRESETS = {{
-    all:   {{ target: [0, 0, 35.5], dist: 128, yaw: 0.65, pitch: 0.35, title: '全覽總成｜35.53 × 10.78 × 102.24 mm（6 件零干涉 B-Rep 模型）' }},
+    all:   {{ target: [0, 0, 35.5], dist: 185, yaw: 0.65, pitch: 0.35, title: '全覽總成｜35.53 × 10.78 × 102.24 mm（6 件零干涉 B-Rep 模型）' }},
     hub:   {{ target: [0, 0, 1.0],  dist: 50,  yaw: 0.55, pitch: 0.42, title: '雙件紫色魯爾座 (320+322)｜ISO 6% 母魯爾＋偏心插片 325＋1.27mm 會聚槽' }},
     shaft: {{ target: [0, 0, 44.0], dist: 72,  yaw: 0.90, pitch: 0.25, title: '四腔可塑形導管 (116) ＋ 定型鋼絲 (164)｜Ø3.98 mm（2流體 + 1絲 + 1空腔）' }},
     tip:   {{ target: [0, 0, 79.5], dist: 24,  yaw: 0.72, pitch: 0.48, title: '末端微旋流霧化組件 (128+142)｜三角內芯＋3 切線旋流槽＋Ø1.30 渦流室＋Ø0.46 噴孔' }},
@@ -445,6 +454,10 @@ const PARTS = {parts_json};
     showEdges = !showEdges; e.target.classList.toggle('active', showEdges);
     e.target.textContent = '邊緣輪廓線: ' + (showEdges ? '開' : '關');
   }};
+  document.getElementById('btn-xray').onclick = (e) => {{
+    xray = !xray; e.target.classList.toggle('active', xray);
+    e.target.textContent = '透明透視: ' + (xray ? '開' : '關');
+  }};
   document.getElementById('btn-cut-y').onclick = (e) => {{
     cutY = !cutY; e.target.classList.toggle('active', cutY);
     e.target.textContent = 'Y=0 剖切: ' + (cutY ? '開' : '關');
@@ -457,9 +470,11 @@ const PARTS = {parts_json};
     autoRot = !autoRot; e.target.classList.toggle('active', autoRot);
     e.target.textContent = '自動旋轉: ' + (autoRot ? '開' : '關');
   }};
-  document.getElementById('btn-theme').onclick = () => {{
+  document.getElementById('btn-theme').onclick = (e) => {{
     darkTheme = !darkTheme;
     document.documentElement.setAttribute('data-theme', darkTheme ? 'dark' : 'light');
+    e.target.classList.toggle('active', darkTheme);
+    e.target.textContent = darkTheme ? '🌙 深色模式' : '☀️ 淺色模式';
   }};
 
   let dragging = false, panning = false, lx = 0, ly = 0;
@@ -506,9 +521,8 @@ const PARTS = {parts_json};
 
     if (autoRot && !dragging) yaw += 0.004;
 
-    // Always keep studio dark viewport so translucent parts remain razor-sharp
     if (darkTheme) gl.clearColor(0.043, 0.067, 0.133, 1.0);
-    else gl.clearColor(0.078, 0.118, 0.200, 1.0);
+    else gl.clearColor(0.796, 0.835, 0.882, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
@@ -533,9 +547,13 @@ const PARTS = {parts_json};
 
     for (const m of meshes) {{
       if (!m.visible) continue;
-      gl.depthMask(m.color[3] >= 0.95);
+      let alpha = m.color[3];
+      const isHubOrCap = (m.id.includes('part1') || m.id.includes('part2') || m.id.includes('part3') || m.id.includes('part6'));
+      if (xray && isHubOrCap) alpha = Math.min(alpha, 0.44);
+      const isGlass = (alpha < 0.80);
+      gl.depthMask(!isGlass);
       gl.uniform3f(locS.uOffset, m.explode[0]*explode, m.explode[1]*explode, m.explode[2]*explode);
-      gl.uniform4fv(locS.uColor, m.color);
+      gl.uniform4f(locS.uColor, m.color[0], m.color[1], m.color[2], alpha);
       gl.bindBuffer(gl.ARRAY_BUFFER, m.pBuf);
       gl.vertexAttribPointer(locS.aPos, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, m.nBuf);
@@ -546,7 +564,7 @@ const PARTS = {parts_json};
     // 2. Draw crisp OCCT B-Rep feature edges
     if (showEdges) {{
       gl.useProgram(progEdge);
-      gl.disableVertexAttribArray(locS.aNorm);
+      if (locS.aNorm >= 0) gl.disableVertexAttribArray(locS.aNorm);
       gl.uniformMatrix4fv(locE.uProj, false, proj);
       gl.uniformMatrix4fv(locE.uView, false, view);
       gl.uniform1f(locE.uCutY, cutY ? 1.0 : 0.0);
@@ -556,7 +574,8 @@ const PARTS = {parts_json};
       for (const m of meshes) {{
         if (!m.visible) continue;
         gl.uniform3f(locE.uOffset, m.explode[0]*explode, m.explode[1]*explode, m.explode[2]*explode);
-        gl.uniform4fv(locE.uColor, m.edgeColor);
+        if (darkTheme) gl.uniform4fv(locE.uColor, m.edgeColor);
+        else gl.uniform4f(locE.uColor, 0.12, 0.16, 0.24, 0.55);
         gl.bindBuffer(gl.ARRAY_BUFFER, m.eBuf);
         gl.vertexAttribPointer(locE.aPos, 3, gl.FLOAT, false, 0, 0);
         gl.drawArrays(gl.LINES, 0, m.edgeVerts);

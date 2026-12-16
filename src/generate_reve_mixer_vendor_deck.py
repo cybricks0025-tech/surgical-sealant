@@ -762,11 +762,19 @@ def _build_pptx(assets: dict[str, Path], out_pptx: Path) -> None:
     def _fit_pic(slide, path: Path, l, t, w, h):
         if not path.exists():
             return
-        im = Image.open(path)
+        im = Image.open(path).convert("RGB")
         iw, ih = im.size
+        embed_path = path
+        if path.suffix.lower() == ".png" and path.stat().st_size > 180_000:
+            jpg_dir = ASSET_DIR / "_pptx_jpg"
+            jpg_dir.mkdir(parents=True, exist_ok=True)
+            embed_path = jpg_dir / f"{path.stem}.jpg"
+            im_opt = im.copy()
+            im_opt.thumbnail((1500, 1500))
+            im_opt.save(embed_path, format="JPEG", quality=90, optimize=True)
         ia, ba = iw / float(ih), w / float(h)
         rw, rh = (w, w / ia) if ia > ba else (h * ia, h)
-        slide.shapes.add_picture(str(path), Inches(l + 0.5 * (w - rw)), Inches(t + 0.5 * (h - rh)), Inches(rw), Inches(rh))
+        slide.shapes.add_picture(str(embed_path), Inches(l + 0.5 * (w - rw)), Inches(t + 0.5 * (h - rh)), Inches(rw), Inches(rh))
 
     def _bullet_card(slide, l, t, w, h, title, lines, accent=(2, 132, 199)):
         _rect(slide, l, t, w, h, (255, 255, 255), (203, 213, 225))
